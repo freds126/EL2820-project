@@ -1,0 +1,758 @@
+\documentclass[11pt]{article}
+
+    \usepackage[breakable]{tcolorbox}
+    \usepackage{parskip} % Stop auto-indenting (to mimic markdown behaviour)
+    
+
+    % Basic figure setup, for now with no caption control since it's done
+    % automatically by Pandoc (which extracts ![](path) syntax from Markdown).
+    \usepackage{graphicx}
+    % Keep aspect ratio if custom image width or height is specified
+    \setkeys{Gin}{keepaspectratio}
+    % Maintain compatibility with old templates. Remove in nbconvert 6.0
+    \let\Oldincludegraphics\includegraphics
+    % Ensure that by default, figures have no caption (until we provide a
+    % proper Figure object with a Caption API and a way to capture that
+    % in the conversion process - todo).
+    \usepackage{caption}
+    \DeclareCaptionFormat{nocaption}{}
+    \captionsetup{format=nocaption,aboveskip=0pt,belowskip=0pt}
+
+    \usepackage{float}
+    \floatplacement{figure}{H} % forces figures to be placed at the correct location
+    \usepackage{xcolor} % Allow colors to be defined
+    \usepackage{enumerate} % Needed for markdown enumerations to work
+    \usepackage{geometry} % Used to adjust the document margins
+    \usepackage{amsmath} % Equations
+    \usepackage{amssymb} % Equations
+    \usepackage{textcomp} % defines textquotesingle
+    % Hack from http://tex.stackexchange.com/a/47451/13684:
+    \AtBeginDocument{%
+        \def\PYZsq{\textquotesingle}% Upright quotes in Pygmentized code
+    }
+    \usepackage{upquote} % Upright quotes for verbatim code
+    \usepackage{eurosym} % defines \euro
+
+    \usepackage{iftex}
+    \ifPDFTeX
+        \usepackage[T1]{fontenc}
+        \IfFileExists{alphabeta.sty}{
+              \usepackage{alphabeta}
+          }{
+              \usepackage[mathletters]{ucs}
+              \usepackage[utf8x]{inputenc}
+          }
+    \else
+        \usepackage{fontspec}
+        \usepackage{unicode-math}
+    \fi
+
+    \usepackage{fancyvrb} % verbatim replacement that allows latex
+    \usepackage{grffile} % extends the file name processing of package graphics
+                         % to support a larger range
+    \makeatletter % fix for old versions of grffile with XeLaTeX
+    \@ifpackagelater{grffile}{2019/11/01}
+    {
+      % Do nothing on new versions
+    }
+    {
+      \def\Gread@@xetex#1{%
+        \IfFileExists{"\Gin@base".bb}%
+        {\Gread@eps{\Gin@base.bb}}%
+        {\Gread@@xetex@aux#1}%
+      }
+    }
+    \makeatother
+    \usepackage[Export]{adjustbox} % Used to constrain images to a maximum size
+    \adjustboxset{max size={0.9\linewidth}{0.9\paperheight}}
+
+    % The hyperref package gives us a pdf with properly built
+    % internal navigation ('pdf bookmarks' for the table of contents,
+    % internal cross-reference links, web links for URLs, etc.)
+    \usepackage{hyperref}
+    % The default LaTeX title has an obnoxious amount of whitespace. By default,
+    % titling removes some of it. It also provides customization options.
+    \usepackage{titling}
+    \usepackage{longtable} % longtable support required by pandoc >1.10
+    \usepackage{booktabs}  % table support for pandoc > 1.12.2
+    \usepackage{array}     % table support for pandoc >= 2.11.3
+    \usepackage{calc}      % table minipage width calculation for pandoc >= 2.11.1
+    \usepackage[inline]{enumitem} % IRkernel/repr support (it uses the enumerate* environment)
+    \usepackage[normalem]{ulem} % ulem is needed to support strikethroughs (\sout)
+                                % normalem makes italics be italics, not underlines
+    \usepackage{soul}      % strikethrough (\st) support for pandoc >= 3.0.0
+    \usepackage{mathrsfs}
+    
+
+    
+    % Colors for the hyperref package
+    \definecolor{urlcolor}{rgb}{0,.145,.698}
+    \definecolor{linkcolor}{rgb}{.71,0.21,0.01}
+    \definecolor{citecolor}{rgb}{.12,.54,.11}
+
+    % ANSI colors
+    \definecolor{ansi-black}{HTML}{3E424D}
+    \definecolor{ansi-black-intense}{HTML}{282C36}
+    \definecolor{ansi-red}{HTML}{E75C58}
+    \definecolor{ansi-red-intense}{HTML}{B22B31}
+    \definecolor{ansi-green}{HTML}{00A250}
+    \definecolor{ansi-green-intense}{HTML}{007427}
+    \definecolor{ansi-yellow}{HTML}{DDB62B}
+    \definecolor{ansi-yellow-intense}{HTML}{B27D12}
+    \definecolor{ansi-blue}{HTML}{208FFB}
+    \definecolor{ansi-blue-intense}{HTML}{0065CA}
+    \definecolor{ansi-magenta}{HTML}{D160C4}
+    \definecolor{ansi-magenta-intense}{HTML}{A03196}
+    \definecolor{ansi-cyan}{HTML}{60C6C8}
+    \definecolor{ansi-cyan-intense}{HTML}{258F8F}
+    \definecolor{ansi-white}{HTML}{C5C1B4}
+    \definecolor{ansi-white-intense}{HTML}{A1A6B2}
+    \definecolor{ansi-default-inverse-fg}{HTML}{FFFFFF}
+    \definecolor{ansi-default-inverse-bg}{HTML}{000000}
+
+    % common color for the border for error outputs.
+    \definecolor{outerrorbackground}{HTML}{FFDFDF}
+
+    % commands and environments needed by pandoc snippets
+    % extracted from the output of `pandoc -s`
+    \providecommand{\tightlist}{%
+      \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+    \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+    % Add ',fontsize=\small' for more characters per line
+    \newenvironment{Shaded}{}{}
+    \newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{{#1}}}
+    \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+    \newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{{#1}}}}
+    \newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{{#1}}}
+    \newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{{#1}}}
+    \newcommand{\RegionMarkerTok}[1]{{#1}}
+    \newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+    \newcommand{\NormalTok}[1]{{#1}}
+
+    % Additional commands for more recent versions of Pandoc
+    \newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{{#1}}}
+    \newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+    \newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{{#1}}}
+    \newcommand{\ImportTok}[1]{{#1}}
+    \newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{{#1}}}}
+    \newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{{#1}}}
+    \newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+    \newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{{#1}}}
+    \newcommand{\BuiltInTok}[1]{{#1}}
+    \newcommand{\ExtensionTok}[1]{{#1}}
+    \newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{{#1}}}
+    \newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{{#1}}}
+    \newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+    \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+
+
+    % Define a nice break command that doesn't care if a line doesn't already
+    % exist.
+    \def\br{\hspace*{\fill} \\* }
+    % Math Jax compatibility definitions
+    \def\gt{>}
+    \def\lt{<}
+    \let\Oldtex\TeX
+    \let\Oldlatex\LaTeX
+    \renewcommand{\TeX}{\textrm{\Oldtex}}
+    \renewcommand{\LaTeX}{\textrm{\Oldlatex}}
+    % Document parameters
+    % Document title
+    \title{Lab 1, Assignment 1 - Simulating an acrobot}
+    
+    
+    
+    
+    
+    
+    
+% Pygments definitions
+\makeatletter
+\def\PY@reset{\let\PY@it=\relax \let\PY@bf=\relax%
+    \let\PY@ul=\relax \let\PY@tc=\relax%
+    \let\PY@bc=\relax \let\PY@ff=\relax}
+\def\PY@tok#1{\csname PY@tok@#1\endcsname}
+\def\PY@toks#1+{\ifx\relax#1\empty\else%
+    \PY@tok{#1}\expandafter\PY@toks\fi}
+\def\PY@do#1{\PY@bc{\PY@tc{\PY@ul{%
+    \PY@it{\PY@bf{\PY@ff{#1}}}}}}}
+\def\PY#1#2{\PY@reset\PY@toks#1+\relax+\PY@do{#2}}
+
+\@namedef{PY@tok@w}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.73,0.73}{##1}}}
+\@namedef{PY@tok@c}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cp}{\def\PY@tc##1{\textcolor[rgb]{0.61,0.40,0.00}{##1}}}
+\@namedef{PY@tok@k}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kt}{\def\PY@tc##1{\textcolor[rgb]{0.69,0.00,0.25}{##1}}}
+\@namedef{PY@tok@o}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ow}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@nb}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nf}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@nn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@ne}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.80,0.25,0.22}{##1}}}
+\@namedef{PY@tok@nv}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@no}{\def\PY@tc##1{\textcolor[rgb]{0.53,0.00,0.00}{##1}}}
+\@namedef{PY@tok@nl}{\def\PY@tc##1{\textcolor[rgb]{0.46,0.46,0.00}{##1}}}
+\@namedef{PY@tok@ni}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@na}{\def\PY@tc##1{\textcolor[rgb]{0.41,0.47,0.13}{##1}}}
+\@namedef{PY@tok@nt}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@nd}{\def\PY@tc##1{\textcolor[rgb]{0.67,0.13,1.00}{##1}}}
+\@namedef{PY@tok@s}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sd}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@si}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@se}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.67,0.36,0.12}{##1}}}
+\@namedef{PY@tok@sr}{\def\PY@tc##1{\textcolor[rgb]{0.64,0.35,0.47}{##1}}}
+\@namedef{PY@tok@ss}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sx}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@m}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@gh}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gu}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.50,0.00,0.50}{##1}}}
+\@namedef{PY@tok@gd}{\def\PY@tc##1{\textcolor[rgb]{0.63,0.00,0.00}{##1}}}
+\@namedef{PY@tok@gi}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.52,0.00}{##1}}}
+\@namedef{PY@tok@gr}{\def\PY@tc##1{\textcolor[rgb]{0.89,0.00,0.00}{##1}}}
+\@namedef{PY@tok@ge}{\let\PY@it=\textit}
+\@namedef{PY@tok@gs}{\let\PY@bf=\textbf}
+\@namedef{PY@tok@ges}{\let\PY@bf=\textbf\let\PY@it=\textit}
+\@namedef{PY@tok@gp}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,0.50}{##1}}}
+\@namedef{PY@tok@go}{\def\PY@tc##1{\textcolor[rgb]{0.44,0.44,0.44}{##1}}}
+\@namedef{PY@tok@gt}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.27,0.87}{##1}}}
+\@namedef{PY@tok@err}{\def\PY@bc##1{{\setlength{\fboxsep}{\string -\fboxrule}\fcolorbox[rgb]{1.00,0.00,0.00}{1,1,1}{\strut ##1}}}}
+\@namedef{PY@tok@kc}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kd}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kn}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@kr}{\let\PY@bf=\textbf\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@bp}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.50,0.00}{##1}}}
+\@namedef{PY@tok@fm}{\def\PY@tc##1{\textcolor[rgb]{0.00,0.00,1.00}{##1}}}
+\@namedef{PY@tok@vc}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vg}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vi}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@vm}{\def\PY@tc##1{\textcolor[rgb]{0.10,0.09,0.49}{##1}}}
+\@namedef{PY@tok@sa}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sb}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sc}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@dl}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s2}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@sh}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@s1}{\def\PY@tc##1{\textcolor[rgb]{0.73,0.13,0.13}{##1}}}
+\@namedef{PY@tok@mb}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mf}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mh}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mi}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@il}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@mo}{\def\PY@tc##1{\textcolor[rgb]{0.40,0.40,0.40}{##1}}}
+\@namedef{PY@tok@ch}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cm}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cpf}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@c1}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+\@namedef{PY@tok@cs}{\let\PY@it=\textit\def\PY@tc##1{\textcolor[rgb]{0.24,0.48,0.48}{##1}}}
+
+\def\PYZbs{\char`\\}
+\def\PYZus{\char`\_}
+\def\PYZob{\char`\{}
+\def\PYZcb{\char`\}}
+\def\PYZca{\char`\^}
+\def\PYZam{\char`\&}
+\def\PYZlt{\char`\<}
+\def\PYZgt{\char`\>}
+\def\PYZsh{\char`\#}
+\def\PYZpc{\char`\%}
+\def\PYZdl{\char`\$}
+\def\PYZhy{\char`\-}
+\def\PYZsq{\char`\'}
+\def\PYZdq{\char`\"}
+\def\PYZti{\char`\~}
+% for compatibility with earlier versions
+\def\PYZat{@}
+\def\PYZlb{[}
+\def\PYZrb{]}
+\makeatother
+
+
+    % For linebreaks inside Verbatim environment from package fancyvrb.
+    \makeatletter
+        \newbox\Wrappedcontinuationbox
+        \newbox\Wrappedvisiblespacebox
+        \newcommand*\Wrappedvisiblespace {\textcolor{red}{\textvisiblespace}}
+        \newcommand*\Wrappedcontinuationsymbol {\textcolor{red}{\llap{\tiny$\m@th\hookrightarrow$}}}
+        \newcommand*\Wrappedcontinuationindent {3ex }
+        \newcommand*\Wrappedafterbreak {\kern\Wrappedcontinuationindent\copy\Wrappedcontinuationbox}
+        % Take advantage of the already applied Pygments mark-up to insert
+        % potential linebreaks for TeX processing.
+        %        {, <, #, %, $, ' and ": go to next line.
+        %        _, }, ^, &, >, - and ~: stay at end of broken line.
+        % Use of \textquotesingle for straight quote.
+        \newcommand*\Wrappedbreaksatspecials {%
+            \def\PYGZus{\discretionary{\char`\_}{\Wrappedafterbreak}{\char`\_}}%
+            \def\PYGZob{\discretionary{}{\Wrappedafterbreak\char`\{}{\char`\{}}%
+            \def\PYGZcb{\discretionary{\char`\}}{\Wrappedafterbreak}{\char`\}}}%
+            \def\PYGZca{\discretionary{\char`\^}{\Wrappedafterbreak}{\char`\^}}%
+            \def\PYGZam{\discretionary{\char`\&}{\Wrappedafterbreak}{\char`\&}}%
+            \def\PYGZlt{\discretionary{}{\Wrappedafterbreak\char`\<}{\char`\<}}%
+            \def\PYGZgt{\discretionary{\char`\>}{\Wrappedafterbreak}{\char`\>}}%
+            \def\PYGZsh{\discretionary{}{\Wrappedafterbreak\char`\#}{\char`\#}}%
+            \def\PYGZpc{\discretionary{}{\Wrappedafterbreak\char`\%}{\char`\%}}%
+            \def\PYGZdl{\discretionary{}{\Wrappedafterbreak\char`\$}{\char`\$}}%
+            \def\PYGZhy{\discretionary{\char`\-}{\Wrappedafterbreak}{\char`\-}}%
+            \def\PYGZsq{\discretionary{}{\Wrappedafterbreak\textquotesingle}{\textquotesingle}}%
+            \def\PYGZdq{\discretionary{}{\Wrappedafterbreak\char`\"}{\char`\"}}%
+            \def\PYGZti{\discretionary{\char`\~}{\Wrappedafterbreak}{\char`\~}}%
+        }
+        % Some characters . , ; ? ! / are not pygmentized.
+        % This macro makes them "active" and they will insert potential linebreaks
+        \newcommand*\Wrappedbreaksatpunct {%
+            \lccode`\~`\.\lowercase{\def~}{\discretionary{\hbox{\char`\.}}{\Wrappedafterbreak}{\hbox{\char`\.}}}%
+            \lccode`\~`\,\lowercase{\def~}{\discretionary{\hbox{\char`\,}}{\Wrappedafterbreak}{\hbox{\char`\,}}}%
+            \lccode`\~`\;\lowercase{\def~}{\discretionary{\hbox{\char`\;}}{\Wrappedafterbreak}{\hbox{\char`\;}}}%
+            \lccode`\~`\:\lowercase{\def~}{\discretionary{\hbox{\char`\:}}{\Wrappedafterbreak}{\hbox{\char`\:}}}%
+            \lccode`\~`\?\lowercase{\def~}{\discretionary{\hbox{\char`\?}}{\Wrappedafterbreak}{\hbox{\char`\?}}}%
+            \lccode`\~`\!\lowercase{\def~}{\discretionary{\hbox{\char`\!}}{\Wrappedafterbreak}{\hbox{\char`\!}}}%
+            \lccode`\~`\/\lowercase{\def~}{\discretionary{\hbox{\char`\/}}{\Wrappedafterbreak}{\hbox{\char`\/}}}%
+            \catcode`\.\active
+            \catcode`\,\active
+            \catcode`\;\active
+            \catcode`\:\active
+            \catcode`\?\active
+            \catcode`\!\active
+            \catcode`\/\active
+            \lccode`\~`\~
+        }
+    \makeatother
+
+    \let\OriginalVerbatim=\Verbatim
+    \makeatletter
+    \renewcommand{\Verbatim}[1][1]{%
+        %\parskip\z@skip
+        \sbox\Wrappedcontinuationbox {\Wrappedcontinuationsymbol}%
+        \sbox\Wrappedvisiblespacebox {\FV@SetupFont\Wrappedvisiblespace}%
+        \def\FancyVerbFormatLine ##1{\hsize\linewidth
+            \vtop{\raggedright\hyphenpenalty\z@\exhyphenpenalty\z@
+                \doublehyphendemerits\z@\finalhyphendemerits\z@
+                \strut ##1\strut}%
+        }%
+        % If the linebreak is at a space, the latter will be displayed as visible
+        % space at end of first line, and a continuation symbol starts next line.
+        % Stretch/shrink are however usually zero for typewriter font.
+        \def\FV@Space {%
+            \nobreak\hskip\z@ plus\fontdimen3\font minus\fontdimen4\font
+            \discretionary{\copy\Wrappedvisiblespacebox}{\Wrappedafterbreak}
+            {\kern\fontdimen2\font}%
+        }%
+
+        % Allow breaks at special characters using \PYG... macros.
+        \Wrappedbreaksatspecials
+        % Breaks at punctuation characters . , ; ? ! and / need catcode=\active
+        \OriginalVerbatim[#1,codes*=\Wrappedbreaksatpunct]%
+    }
+    \makeatother
+
+    % Exact colors from NB
+    \definecolor{incolor}{HTML}{303F9F}
+    \definecolor{outcolor}{HTML}{D84315}
+    \definecolor{cellborder}{HTML}{CFCFCF}
+    \definecolor{cellbackground}{HTML}{F7F7F7}
+
+    % prompt
+    \makeatletter
+    \newcommand{\boxspacing}{\kern\kvtcb@left@rule\kern\kvtcb@boxsep}
+    \makeatother
+    \newcommand{\prompt}[4]{
+        {\ttfamily\llap{{\color{#2}[#3]:\hspace{3pt}#4}}\vspace{-\baselineskip}}
+    }
+    
+
+    
+    % Prevent overflowing lines due to hard-to-break entities
+    \sloppy
+    % Setup hyperref package
+    \hypersetup{
+      breaklinks=true,  % so long urls are correctly broken across lines
+      colorlinks=true,
+      urlcolor=urlcolor,
+      linkcolor=linkcolor,
+      citecolor=citecolor,
+      }
+    % Slightly bigger margins than the latex defaults
+    
+    \geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+    
+    
+
+\begin{document}
+    
+    \maketitle
+    
+    
+
+    
+    Group members: Fredrick Carlsåker, Erik Simert Nordgren
+
+Group number: 30
+
+    In this home-work assignment, you will simulate an ``acrobot'' (see
+figure below), which is a simple robot consisting of two bars, of masses
+\(m_1\), \(m_2\) and lengths \(l_1\), \(l_2\), respectively, joined by
+an elbow. The top bar has one of its ends hooked to a fixed support. A
+motor is connected to the elbow between the two bars, and it can provide
+an external torque \(\tau\). The figure also shows the coordinate system
+used to describe the positions of the joints and the centers of mass of
+the bars (denoted by the circles in the middle of each bar), as well as
+the angle that each bar makes with respect to the negative \(y\)-axis.
+Throughout the assignment, we will refer to the top bar as ``bar 1'' and
+the lower bar as ``bar 2''.
+
+    \begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={acrobot}]{img.jpg}}
+\caption{acrobot}
+\end{figure}
+
+    \textbf{The goal of this assignment is to derive a model of an acrobot,
+and to use it to complete a simulation code.} To this end, we will
+consider the acrobot as two rigid bodies, whose position and orientation
+will be described by the coordinates of their center of mass and the
+angles \(\theta_1\) and \(\theta_2\). The constraints will be modelled
+as very stiff springs. The resulting model will not have a minimal
+number of states, but it can be simplified using the techniques covered
+in Topic 4 (\textbf{not} used in this assignment).
+
+\textbf{Note:} Use only techniques covered in the course (no
+Lagrangian/Hamiltonian mechanics nor bond graphs). The provided answers
+should be well motivated.
+
+    \section{Task 1 - Derivation of the dynamical
+system}\label{task-1---derivation-of-the-dynamical-system}
+
+    \subsection{Task 1a}\label{task-1a}
+
+\textbf{(1 point)} \emph{Write down the differential equations for
+balance of linear momentum in each bar (in \(x\) and \(y\) dimensions),
+in terms of the components of the force \(F_s\) exerted by the support
+on bar 1, and the force \(T\) exerted by bar 2 on bar 1. Do not forget
+the gravitational force exerted on each bar.}
+
+    \$ \dot{p_{1_x}} = F\_\{s\_x\} + T\_x \textbackslash\$
+\(\dot{p_{1_y}} = F_{s_y} + T_y - m_1g\\\)
+
+\(\dot{p_{2_x}} = -T_x \\\) \$\dot{p_{2_y}} = -T\_y
+-m\_2g\textbackslash{} \$
+
+    \subsection{Task 1b}\label{task-1b}
+
+\textbf{(1 point)} \emph{Write down the differential equations for
+balance of angular momentum of bars 1 and 2, in terms of the torques
+generated by \(F_s\), \(T\), and the external torque \(\tau\).}
+
+    \$\dot{L_1} = \frac{l_1}{2}{[}-F\_\{s\_x\}cos(\theta\emph{1)
+-F}\{s\_y\}sin(\theta\_1) + T\_xcos(\theta\_1) + T\_ysin(\theta\_1){]} -
+\tau \$
+
+\$\dot{L_2} = \frac{l_2}{2}{[}T\_xcos(\theta\_2) +
+T\_y(sin(\theta\_2){]} + \tau \$
+
+    \subsection{Task 1c}\label{task-1c}
+
+\textbf{(1 point)} \emph{Write down expressions (i.e.~differential
+equations) for the \(x-\) and \(y-\) components of the position of the
+center of mass of bars 1 and 2, in terms of linear momentum of those
+bars.}
+
+    \$ \dot{x_1} = \frac{p_{1_x}}{m_1} \$ \$ \dot{y_1} = \frac{p_{1_y}}{m_1}
+\$
+
+\$ \dot{x_2} = \frac{p_{2_x}}{m_2} \$ \$ \dot{y_2} = \frac{p_{2_y}}{m_2}
+\$
+
+    \subsection{Task 1d}\label{task-1d}
+
+\textbf{(1 point)} \emph{Write down equations for the angles of the bars
+1 and 2, with respect to the vertical position, in terms of their
+angular momenta and their moments of inertia \(J_1\) and \(J_2\).}
+
+    \$ \dot{\theta_1} = J\_1\^{}\{-1\}L\_1 \$
+
+\$ \dot{\theta_2} = J\_2\^{}\{-1\}L\_2 \$
+
+    \section{Task 2 - Deriving and handling algebraic
+relations}\label{task-2---deriving-and-handling-algebraic-relations}
+
+    \subsection{Task 2a}\label{task-2a}
+
+\textbf{(2 points)} \emph{You have thus far derived 12
+\textbf{differential equations} describing the dynamics of 16 variables
+(validate this!). We hence need yet another 4 equations to get a
+complete characterization of the system. Write down four
+\textbf{algebraic equations} that relate the center of mass position of
+the two respective bars, with the two angles \(\theta_1\) and
+\(\theta_2\)}.
+
+    \$ x\_1 = \frac{l_1}{2}sin(\theta\_1) \$ \$ y\_1 =
+-\frac{l_1}{2}cos(\theta\_1) \$
+
+\$ x\_2 = l\_1sin(\theta\_1) + \frac{l_2}{2}sin(\theta\_2) \$ \$ y\_2 =
+-l\_1cos(\theta\_1) - \frac{l_2}{2}cos(\theta\_2) \$
+
+    \subsection{Task 2b}\label{task-2b}
+
+Models with both differential and algebraic equations are referred to as
+DAE models (DAE is differential algebraic equations for short). Later in
+the course, we will discuss a systematic approach to handle DAE:s. In
+this exercise, we will use a method called \emph{singular perturbation},
+which substitutes the instantaneous dynamics caused by the enforced
+algebraic equations, with fast dynamics. Here, that corresponds to
+modeling the connections between the bars as stiff springs. Doing this
+enables us to express the forces in terms of the other variables, which
+in turn allows us to describe the system (at least approximately) with
+only differential equations.
+
+\textbf{(2 points)} \emph{Derive expressions for \(F_s\) and \(T\), by
+considering the connection between the upper bar and the pivot, as well
+as the joints between the two bars as very stiff springs (of constant
+\(1/\varepsilon\), with \(0 < \varepsilon \ll 1\)). Hint: compute the
+\(x-\) and \(y-\)coordinates of the ends of each bar; the components of
+\(F_s\) and \(T\) should be proportional to the distance between the
+components of these ends.}
+
+    \$ F\_\{s\_x\} = -\frac{1}{\varepsilon}(x\_1 -
+\frac{l_1}{2}sin(\theta\_1) - 0) \$
+
+\$ F\_\{s\_y\} = -\frac{1}{\varepsilon}(y\_1 +
+\frac{l_1}{2}cos(\theta\_1) - 0) \$
+
+\$ T\_x = \frac{1}{\varepsilon}{[}x\_2 - \frac{l_2}{2}sin(\theta\_2) -
+(x\_1 + \frac{l_1}{2}sin(\theta\_1)){]} \$
+
+\$ T\_y = \frac{1}{\varepsilon}{[}y\_2 + \frac{l_2}{2}cos(\theta\_2) -
+(y\_1 - \frac{l_1}{2}cos(\theta\_1)){]} \$
+
+    \section{Task 3 - Implement the
+dynamics}\label{task-3---implement-the-dynamics}
+
+\textbf{(Correct implementation gives 4 points)} \emph{Implement your
+model in the function \texttt{step} (by replacing the lines ``\# FILL
+IN!''), given in the Code section below. This function should use the
+global variables \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2},
+\texttt{p1x}, \texttt{p2x}, \texttt{p1y}, \texttt{p2y}, \texttt{L1},
+\texttt{L2}, \texttt{th1} and \texttt{th2} (defined in the code) as
+state variables and update them via the derivatives you provided in Task
+1. To update the state variables, use the Forward Euler discretization
+scheme for ODE's.}
+
+    \section{Task 4 - Run the simulation}\label{task-4---run-the-simulation}
+
+\emph{Run each code block (following the corresponding instructions),
+and play with the simulation. Save a picture of a pendulum state you
+find interesting by pressing the s-key. For instance, you can try to get
+the rods to point upwards. To include the screenshot in the report,
+rerun the cell below after the picture been saved to include it in the
+submission.}
+
+    \begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={screenshot}]{screenshot.jpg}}
+\caption{screenshot}
+\end{figure}
+
+Figure 1. A snapshot of the simulated acrobot.
+
+    \section{Task 5 - Validation of the
+model}\label{task-5---validation-of-the-model}
+
+    \textbf{(2 points)} \emph{What are the possible equilibrium points of
+the acrobot when \(\tau=0\)? Are they stable, marginally stable or
+unstable? Does the simulation agree with your answers? Explain. (Do not
+perform a linearization of the model: a qualitative argument is
+enough.)}
+
+    In the scenario where torque is e identify 4 possible equilibrium
+points. The two bars straight down \$\theta\_1=\theta\_2 = 0, \$ is the
+only stable equilibrium point. The other three are unstable, where a
+small perturbation would bring the system out of the equilibrium point.
+These are the bar straight up \$\theta\_1= \pi, \quad \theta\_2 = 0, \$
+the bar folded in upward position
+\(\theta_1= \pi, \quad \theta_2 = \pi\), and the bar folded in downward
+position \(\theta_1= 0, \quad \theta_2 = \pi\). No friction is modeled,
+making the stable point only marginally stable in this model of the
+pendulum.
+
+    \textbf{(1 point)} \emph{Are the dominant time constants of the
+simulation ``reasonable''? (Hint: Find out (on the web or other
+resources) the period of oscillation of a bar pendulum of length \(l\)
+for small amplitudes. Is it similar to what you observe in the
+simulations?)}
+
+    When the simulation starts, a small amount of energy seems to be
+injected in to the system due to perhaps numerical errors, and since no
+friction is modeled the pendulum oscillates a little. We can use this to
+compare with the results with the small angle approximation of period
+time for a pendulum. We measure a sample time of around \(2.5\) seconds
+for the lower bar. Approximating the double pendulum as a single
+physical pendulum, we get \(T=2\pi\sqrt{I/mgl_1}\approx3.7\) s where
+\(l_1\) is the length to the center of mass, \(g=10m/s^2\), \(I\) is the
+moment of inertia of the center of mass. \(m=20\) kg is the total mass.
+Altought different, the time scale is the same, and some generous
+approximations have been made. The model is valid in this sense.
+
+    \textbf{(1 point)} \emph{Should the total energy of the system be
+conserved when no external torque is applied? Why? Does this agree with
+your simulations? Explain. Consider the continuous version of the
+system, and not its discretization}
+
+    Sine no friction is modeled, there is no loss of energy in the system,
+and energy will be conserved when no external torque is applied. Our
+simulation agrees with this, as an example, it is very hard to drive the
+system to be completely stationary, even at the stable equilibrium
+point.
+
+    \section{Code}\label{code}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{1}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{l+s+sd}{\PYZdq{}\PYZdq{}\PYZdq{}Do NOT change anything here\PYZdq{}\PYZdq{}\PYZdq{}}
+
+\PY{k+kn}{from} \PY{n+nn}{numpy} \PY{k+kn}{import} \PY{n}{sin}\PY{p}{,} \PY{n}{cos}
+\PY{k+kn}{import} \PY{n+nn}{numpy} \PY{k}{as} \PY{n+nn}{np}
+\PY{k+kn}{import} \PY{n+nn}{time}
+\PY{k+kn}{import} \PY{n+nn}{pygame}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+    \end{Verbatim}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+/home/fred/skola/dyn\_sys/venv/lib/python3.12/site-packages/pygame/pkgdata.py:25:
+UserWarning: pkg\_resources is deprecated as an API. See
+https://setuptools.pypa.io/en/latest/pkg\_resources.html. The pkg\_resources
+package is slated for removal as early as 2025-11-30. Refrain from using this
+package or pin to Setuptools<81.
+  from pkg\_resources import resource\_stream, resource\_exists
+    \end{Verbatim}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{2}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{l+s+sd}{\PYZdq{}\PYZdq{}\PYZdq{}Do NOT change anything here\PYZdq{}\PYZdq{}\PYZdq{}}
+
+\PY{k}{global} \PY{n}{l1}\PY{p}{,} \PY{n}{l2}\PY{p}{,} \PY{n}{m1}\PY{p}{,} \PY{n}{m2}\PY{p}{,} \PY{n}{g}\PY{p}{,} \PY{n}{ee}\PY{p}{,} \PY{n}{origin}\PY{p}{,} \PY{n}{J1}\PY{p}{,} \PY{n}{J2}
+
+\PY{c+c1}{\PYZsh{} Parameters of the acrobot}
+\PY{n}{l1}     \PY{o}{=} \PY{l+m+mf}{10.0}                    \PY{c+c1}{\PYZsh{} Length of the top bar in m}
+\PY{n}{l2}     \PY{o}{=} \PY{l+m+mf}{10.0}                    \PY{c+c1}{\PYZsh{} Length of the bottom bar in m}
+\PY{n}{m1}     \PY{o}{=} \PY{l+m+mf}{10.0}                    \PY{c+c1}{\PYZsh{} Mass of the top bar 1 in Kg}
+\PY{n}{m2}     \PY{o}{=} \PY{l+m+mf}{10.0}                    \PY{c+c1}{\PYZsh{} Mass of the bottom bar 2 in Kg}
+\PY{n}{g}      \PY{o}{=} \PY{l+m+mf}{9.8}                     \PY{c+c1}{\PYZsh{} Gravitational acceleration in m/s\PYZca{}2}
+\PY{n}{ee}     \PY{o}{=} \PY{l+m+mf}{1e\PYZhy{}7}                    \PY{c+c1}{\PYZsh{} Singular perturbation constant}
+\PY{n}{origin} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{)}                  \PY{c+c1}{\PYZsh{} (x,y) coordination of the origin}
+\PY{n}{J1}     \PY{o}{=} \PY{n}{m1}\PY{o}{*}\PY{p}{(}\PY{n}{l1}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{/}\PY{l+m+mi}{12}           \PY{c+c1}{\PYZsh{} Moment of inertia of the top bar }
+\PY{n}{J2}     \PY{o}{=} \PY{n}{m2}\PY{o}{*}\PY{p}{(}\PY{n}{l2}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{/}\PY{l+m+mi}{12}           \PY{c+c1}{\PYZsh{} Moment of inertia of the bottom bar}
+
+\PY{c+c1}{\PYZsh{} Initial conditions of the variables }
+\PY{p}{(}\PY{n}{x1}\PY{p}{,} \PY{n}{y1}\PY{p}{)}     \PY{o}{=} \PY{p}{(}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{p}{)}      \PY{c+c1}{\PYZsh{} Location of the centre of mass of the top bar }
+\PY{p}{(}\PY{n}{x2}\PY{p}{,} \PY{n}{y2}\PY{p}{)}     \PY{o}{=} \PY{p}{(}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{n}{l1}\PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{l2}\PY{o}{/}\PY{l+m+mi}{2}\PY{p}{)}\PY{p}{)} \PY{c+c1}{\PYZsh{} Location of the centre of mass of the bottom bar}
+\PY{n}{Fsx}          \PY{o}{=} \PY{l+m+mf}{0.0}        
+\PY{n}{Fsy}          \PY{o}{=} \PY{l+m+mf}{0.0}        
+\PY{n}{Tx}           \PY{o}{=} \PY{l+m+mf}{0.0}                    
+\PY{n}{Ty}           \PY{o}{=} \PY{l+m+mf}{0.0} 
+\PY{n}{p1x}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Linear momentum in x direction of the top bar}
+\PY{n}{p1y}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Linear momentum in y direction of the top bar}
+\PY{n}{p2x}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Linear momentum in x direction of the bottom bar}
+\PY{n}{p2y}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Linear momentum in y direction of the bottom bar}
+\PY{n}{L1}           \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Angular momentum w.r.t center of mass of the top bar}
+\PY{n}{L2}           \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Angular momentum w.r.t center of mass of the bottom bar}
+\PY{n}{th1}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Angle of the top bar}
+\PY{n}{th2}          \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} Angle of the bottom bar}
+\PY{n}{tau}          \PY{o}{=} \PY{l+m+mf}{1000.0}            \PY{c+c1}{\PYZsh{} Torque input exerted by the motor on the top bar}
+\PY{n}{time\PYZus{}elapsed} \PY{o}{=} \PY{l+m+mf}{0.0}               \PY{c+c1}{\PYZsh{} A counter for the time elapsed}
+
+\PY{c+c1}{\PYZsh{} Colors}
+\PY{n}{black} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{)}
+\PY{n}{white} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{255}\PY{p}{,} \PY{l+m+mi}{255}\PY{p}{,} \PY{l+m+mi}{255}\PY{p}{)} 
+\PY{n}{red}   \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{255}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{)} 
+\PY{n}{green} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{255}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{)} 
+\PY{n}{blue}  \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{128}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \emph{position():} This function is used to compute the (x, y)
+coordinates of the Acrobot arms
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{3}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{l+s+sd}{\PYZdq{}\PYZdq{}\PYZdq{}Do NOT change anything here\PYZdq{}\PYZdq{}\PYZdq{}}
+
+\PY{k}{def} \PY{n+nf}{position}\PY{p}{(}\PY{p}{)}\PY{p}{:}
+    \PY{n}{x} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{cumsum}\PY{p}{(}\PY{p}{[}\PY{n}{origin}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{l1} \PY{o}{*} \PY{n}{sin}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{,} \PY{n}{l2} \PY{o}{*} \PY{n}{sin}\PY{p}{(}\PY{n}{th2}\PY{p}{)}\PY{p}{]}\PY{p}{)}
+    \PY{n}{y} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{cumsum}\PY{p}{(}\PY{p}{[}\PY{n}{origin}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{n}{l1} \PY{o}{*} \PY{n}{cos}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{n}{l2} \PY{o}{*} \PY{n}{cos}\PY{p}{(}\PY{n}{th2}\PY{p}{)}\PY{p}{]}\PY{p}{)}
+    \PY{k}{return} \PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{y}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \emph{step():} This function updates the state variables of the acrobot.
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{ }{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{k}{def} \PY{n+nf}{step}\PY{p}{(}\PY{n}{dt}\PY{p}{)}\PY{p}{:}
+\PY{+w}{    }\PY{l+s+sd}{\PYZdq{}\PYZdq{}\PYZdq{}executes one time step of length dt\PYZdq{}\PYZdq{}\PYZdq{}}
+    \PY{k}{global} \PY{n}{Fsx}\PY{p}{,} \PY{n}{Fsy}\PY{p}{,} \PY{n}{Tx}\PY{p}{,} \PY{n}{Ty}\PY{p}{,} \PY{n}{x1}\PY{p}{,} \PY{n}{y1}\PY{p}{,} \PY{n}{x2}\PY{p}{,} \PY{n}{y2}\PY{p}{,} \PYZbs{}
+        \PY{n}{p1x}\PY{p}{,} \PY{n}{p2x}\PY{p}{,} \PY{n}{p1y}\PY{p}{,} \PY{n}{p2y}\PY{p}{,} \PY{n}{L1}\PY{p}{,} \PY{n}{L2}\PY{p}{,} \PY{n}{th1}\PY{p}{,} \PY{n}{th2}\PY{p}{,} \PY{n}{time\PYZus{}elapsed}
+    
+    \PY{c+c1}{\PYZsh{} Computation of the forces Fs and T}
+    \PY{c+c1}{\PYZsh{} FILL IN}
+
+    \PY{n}{Fsx} \PY{o}{=} \PY{o}{\PYZhy{}}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{ee}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{x1} \PY{o}{\PYZhy{}} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{)}
+    \PY{n}{Fsy} \PY{o}{=} \PY{o}{\PYZhy{}}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{ee}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{y1} \PY{o}{+} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{)}
+    \PY{n}{Tx} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{ee}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{x2} \PY{o}{\PYZhy{}} \PY{n}{l2}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th2}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{p}{(}\PY{n}{x1} \PY{o}{+} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+    \PY{n}{Ty} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{ee}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{y2} \PY{o}{+} \PY{n}{l2}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th2}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{p}{(}\PY{n}{y1} \PY{o}{\PYZhy{}} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th1}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+
+    \PY{c+c1}{\PYZsh{} Update linear momentum and position of center of mass of the top bar}
+    \PY{c+c1}{\PYZsh{} FILL IN!}
+    \PY{n}{p1x} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{Fsx} \PY{o}{+} \PY{n}{Tx}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{p1y} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{Fsy} \PY{o}{+} \PY{n}{Ty} \PY{o}{\PYZhy{}} \PY{n}{m1}\PY{o}{*}\PY{n}{g}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+
+    \PY{n}{x1} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{p1x}\PY{o}{/}\PY{n}{m1}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{y1} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{p1y}\PY{o}{/}\PY{n}{m1}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+
+    \PY{c+c1}{\PYZsh{} Update the angular momentum and angle of the top bar}
+    \PY{c+c1}{\PYZsh{} FILL IN!}
+    \PY{n}{L1} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{o}{\PYZhy{}}\PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Fsx}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th1}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Fsy}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th1}\PY{p}{)} \PY{o}{+} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Tx}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th1}\PY{p}{)} \PY{o}{+} \PY{n}{l1}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Ty}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th1}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{n}{tau}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{th1} \PY{o}{+}\PY{o}{=} \PY{n}{L1}\PY{o}{/}\PY{n}{J1}\PY{o}{*}\PY{n}{dt}
+
+    \PY{c+c1}{\PYZsh{} Update linear momentum and position of center of mass of the bottom bar}
+    \PY{c+c1}{\PYZsh{} FILL IN!}
+    \PY{n}{p2x} \PY{o}{+}\PY{o}{=} \PY{o}{\PYZhy{}}\PY{n}{Tx}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{p2y} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{o}{\PYZhy{}}\PY{n}{Ty} \PY{o}{\PYZhy{}} \PY{n}{m2}\PY{o}{*}\PY{n}{g}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+
+    \PY{n}{x2} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{p2x}\PY{o}{/}\PY{n}{m2}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{y2} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{p2y}\PY{o}{/}\PY{n}{m2}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+
+    \PY{c+c1}{\PYZsh{} Update the angular momentum and angle of the bottom bar}
+    \PY{c+c1}{\PYZsh{} FILL IN!}
+    \PY{n}{L2} \PY{o}{+}\PY{o}{=} \PY{p}{(}\PY{n}{l2}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Tx}\PY{o}{*}\PY{n}{cos}\PY{p}{(}\PY{n}{th2}\PY{p}{)} \PY{o}{+} \PY{n}{l2}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{Ty}\PY{o}{*}\PY{n}{sin}\PY{p}{(}\PY{n}{th2}\PY{p}{)} \PY{o}{+} \PY{n}{tau}\PY{p}{)}\PY{o}{*}\PY{n}{dt}
+    \PY{n}{th2} \PY{o}{+}\PY{o}{=} \PY{n}{L2}\PY{o}{/}\PY{n}{J2}\PY{o}{*}\PY{n}{dt}
+    
+    \PY{c+c1}{\PYZsh{} Update elapsed time}
+    \PY{n}{time\PYZus{}elapsed} \PY{o}{+}\PY{o}{=} \PY{n}{dt}
+\end{Verbatim}
+\end{tcolorbox}
+
+
+    % Add a bibliography block to the postdoc
+    
+    
+    
+\end{document}

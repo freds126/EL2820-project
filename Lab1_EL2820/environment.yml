@@ -1,0 +1,14 @@
+name: EL2820
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8.13
+  - jupyter=1.0.0
+  - numpy=1.23.1
+  - matplotlib=3.5.1
+  - scipy=1.7.3
+  - pip=22.1.2
+  - nbconvert=7.16.4
+  - pip:
+    - pygame==2.1.2
