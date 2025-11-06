@@ -7,8 +7,6 @@
     % Basic figure setup, for now with no caption control since it's done
     % automatically by Pandoc (which extracts ![](path) syntax from Markdown).
     \usepackage{graphicx}
-    % Keep aspect ratio if custom image width or height is specified
-    \setkeys{Gin}{keepaspectratio}
     % Maintain compatibility with old templates. Remove in nbconvert 6.0
     \let\Oldincludegraphics\includegraphics
     % Ensure that by default, figures have no caption (until we provide a
@@ -48,21 +46,6 @@
     \fi
 
     \usepackage{fancyvrb} % verbatim replacement that allows latex
-    \usepackage{grffile} % extends the file name processing of package graphics
-                         % to support a larger range
-    \makeatletter % fix for old versions of grffile with XeLaTeX
-    \@ifpackagelater{grffile}{2019/11/01}
-    {
-      % Do nothing on new versions
-    }
-    {
-      \def\Gread@@xetex#1{%
-        \IfFileExists{"\Gin@base".bb}%
-        {\Gread@eps{\Gin@base.bb}}%
-        {\Gread@@xetex@aux#1}%
-      }
-    }
-    \makeatother
     \usepackage[Export]{adjustbox} % Used to constrain images to a maximum size
     \adjustboxset{max size={0.9\linewidth}{0.9\paperheight}}
 
@@ -80,7 +63,6 @@
     \usepackage[inline]{enumitem} % IRkernel/repr support (it uses the enumerate* environment)
     \usepackage[normalem]{ulem} % ulem is needed to support strikethroughs (\sout)
                                 % normalem makes italics be italics, not underlines
-    \usepackage{soul}      % strikethrough (\st) support for pandoc >= 3.0.0
     \usepackage{mathrsfs}
     
 
@@ -168,8 +150,6 @@
     % Document parameters
     % Document title
     \title{Lab 1, Assignment 2 - Simulating a transmission line}
-    
-    
     
     
     
@@ -404,7 +384,7 @@ electrical signals. A standard model is the following:
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio]{img.jpg}}
+\includegraphics{img.jpg}
 \caption{transmission}
 \end{figure}
 
@@ -419,7 +399,7 @@ the line.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio]{basic_block.jpg}}
+\includegraphics{basic_block.jpg}
 \caption{basic}
 \end{figure}
 
@@ -431,7 +411,8 @@ you need to answer.
 
 \textbf{Note:} The provided answers should be well motivated!
 
-    \section{Task 1}\label{task-1}
+    \hypertarget{task-1}{%
+\section{Task 1}\label{task-1}}
 
 \textbf{(1 point)} \emph{Assuming that we would like to concatenate
 basic blocks in series (i.e.~multiply their transfer functions), which
@@ -440,9 +421,12 @@ side of the \(k^{th}\) basic block (see \textbf{Figure 2})? Which signal
 (voltage or current) can be considered as output of this block to the
 next \((k+1)^{th}\) basic block? Motivate your answer.}
 
-    
+    The voltage over the capacitor/resistor would be more suitable than
+current as an output since the current is split at the node. Then we
+also get a transfer function from voltage to voltage.
 
-    \section{Task 2}\label{task-2}
+    \hypertarget{task-2}{%
+\section{Task 2}\label{task-2}}
 
 \textbf{(2 point)} \emph{Compute the transfer function from the input to
 the output of the \(k^{th}\) basic block, considered as an isolated
@@ -451,17 +435,47 @@ circuit (see \textbf{Figure 2}). If the transmission line consists of
 through \(R_L\) in \textbf{Figure 1} be computed by concatenating these
 transfer functions? Explain.}
 
-    
+    KVL KCL and equations for inductors and capacitors yield the
+differential equations \$\textbackslash{} \dot V\_\{out\}~=
+\frac{i_L - V_{out}/R_2}{C} \textbackslash{} \$
 
-    \section{Task 3}\label{task-3}
+\$\dot i\_\{L\}~= \frac{V_{in} - i_LR_1 - V_{out}}{L}~\textbackslash{}
+\$ Taking the inverse laplace transfrom yields the transfer function \$
+\textbackslash~\frac{V_{out}}{V_{in}} =
+\frac{1}{(sC+ \frac{1}{R_2})(sL + R_1) + 1}\$
+
+The transfer functions can not be concatenated becasue the k'th block
+model we derived assumes the current out of the block is zero,
+i.e.~there is no load.
+
+    \hypertarget{task-3}{%
+\section{Task 3}\label{task-3}}
 
 \textbf{(3 points)} \emph{Develop a model of the full transmission line
 in the form of an ODE, with \(V\) as input, and from which all voltages
 and currents at each basic block can be computed.}
 
-    
+    for the k'th block applying KVL and KCL to the circuit with an outgoing
+undetermined current, and letting exponents denote index yields:
 
-    \section{Task 4}\label{task-4}
+\$ \textbackslash{} i\textsuperscript{\{k-1\}\emph{\{out\} = i}\{in\}}k
+\quad ,\quad  V\textsuperscript{\{k-1\}\emph{\{out\} = V}\{in\}}k \$
+
+\$ \dot V\_\{out\}\^{}k = \frac{1}{C}(i\_\{in\}\^{}\{k\} -
+\frac{V_{out}^k}{R_2} - i\_\{out\}\^{}k) \$
+
+\$ \dot i\_\{in\}\^{}\{k\} = \frac{1}{L} (V\_\{in\}\^{}\{k\} -
+R\_1i\_\{in\}\^{}\{k\} - v\_\{out\}\^{}\{k\}) \$
+
+\$i\_\{out\}\^{}N = \frac{V_{out}^N}{R_L} \$
+
+\$ V\_\{in\}\^{}\{0\} = V \$
+
+The \(k= N\)th (last) block is loaded with \(R_L\)~and therefore has a
+diiferent equation.
+
+    \hypertarget{task-4}{%
+\section{Task 4}\label{task-4}}
 
 \textbf{(Correct implementation gives 4 points. Task 4 and 5 are
 considered parts of the implementation)} \emph{Implement your model in
@@ -472,7 +486,8 @@ parameters, and \textbf{v} with \textbf{i} as state variables, and
 returns the derivatives of the state as a single vector, based on your
 answers to Task 3.}
 
-    \section{Task 5}\label{task-5}
+    \hypertarget{task-5}{%
+\section{Task 5}\label{task-5}}
 
 \emph{Consider now the case where the transmission line has length \(M\)
 , so each basic block has length \(M/N\) , and the components of each
@@ -492,7 +507,8 @@ from the plots?}
 
     
 
-    \section{Task 6}\label{task-6}
+    \hypertarget{task-6}{%
+\section{Task 6}\label{task-6}}
 
 \textbf{(2 points)} \emph{If you let \(N \to \infty\), derive a system
 of partial differential equations (PDE) in \(v\) and \(i\) describing
@@ -503,54 +519,111 @@ type of PDE is it?}
 \textbf{Hint:} \emph{You may find the conveyor belt example discussed in
 class helpful.}
 
-    
+    We rearrange the original equations to:
 
-    \section{Task 7}\label{task-7}
+\$ i\_\{k+1\} - i\_k = -(C\dot{v_k} + \frac{v_k}{R_2}) \$
+
+\$ v\_k - v\_\{k-1\} = -(L \frac{di_k}{dt} +R\_1i\_k) \$
+
+With \$ \Delta x = \frac{M}{N} \$ and substituting the task 5 equations
+we get:
+
+\$ \lim\_\{\Delta x\to0\} \frac{i_{k+1} - i_k}{\Delta x} = -(C⁰
+\dot{v_k} + \frac{v_k}{R_2⁰}) \$
+
+\$ \lim\_\{\Delta x\to0\} \frac{v_k - v_{k-1}}{\Delta x} = -(L⁰
+\frac{di_k}{dt} + R\_1⁰i\_k) \$
+
+Taking the limit with the continous functions \$ v(k\Delta x, t) \$ and
+\$ i(k\Delta x, t) \$ we get:
+
+\$ \frac{\partial i(x,t)}{\partial x} =
+-C⁰\frac{\partial v(x,t)}{\partial t} - \frac{v(x,t)}{R_2⁰} \$
+
+\$ \frac{\partial v(x,t)}{\partial x} =
+-L⁰\frac{\partial i(x,t)}{\partial t} - R\_1⁰i(x,t) \$
+
+Setting \(R_1⁰ = 0\) and \$R\_2⁰ = \infty \$ we get:
+
+\$ \frac{\partial i(x,t)}{\partial x} =
+-C⁰\frac{\partial v(x,t)}{\partial t} \$
+
+\$ \frac{\partial v(x,t)}{\partial x} =
+-L⁰\frac{\partial i(x,t)}{\partial t} \$
+
+Deriving the first equation with respect to \(t\) and the second with
+respect to \(x\), substituting the mixed partial derivatives of
+\(i(x,t)\), we get:
+
+\$ \frac{\partial^2 v(x,t)}{\partial x^2} =
+L⁰C⁰\frac{\partial^2 v(x,t)}{\partial t^2} \$
+
+The PDE we get is a wave equation.
+
+    \hypertarget{task-7}{%
+\section{Task 7}\label{task-7}}
 
 \textbf{(2 point)} \emph{Estimate from the simulations in Question 4 the
 speed of propagation of the voltage along the transmission line. Relate
 your estimate to the PDE derived in Question 5.}
 
-    
+    We can see in the plot that the voltage propogates approximately 0.33
+m/s. The speed of the wave equation is given by \$
+\frac{1}{\sqrt{L^0C^0}} \$ which is exactly \(\frac{1}{3}\).
 
-    \section{Task 8}\label{task-8}
+    \hypertarget{task-8}{%
+\section{Task 8}\label{task-8}}
 
 \textbf{(2 point)} \emph{Repeat the simulations of Question 4, but
 varying \(R_L\) (in particular, try with values smaller and larger than
 \(1\) \(\Omega\)). What do you observe?}
 
-    
+    At \(R_L < 1\) the voltage reflects negatively leading to a staircase
+behaviour which eventually reaches the solution of \$ R\_L = 1\$
 
-    \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+For \$ R\_L \textgreater{} 1 \$ the voltage reflects positively,
+resulting in oscillatory behaviour, reaching both higher and lower
+voltages, before eventually settling at the same solution of \$ R\_L = 1
+\$.
 
-    \subsection{Code}\label{code}
+This is due to the characteristic impedance of the system being at \$
+R\_L = 1\$.
+
+For the properties of the transmission line, this is very bad, since it
+takes much longer to transmit the power. There is also losses,
+higlighting the need for impedance matching.
+
+    \hypertarget{code}{%
+\subsection{Code}\label{code}}
 
     \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
-\prompt{In}{incolor}{ }{\boxspacing}
+\prompt{In}{incolor}{5}{\boxspacing}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PY{k+kn}{import} \PY{n+nn}{numpy} \PY{k}{as} \PY{n+nn}{np}
+
 \PY{k+kn}{import} \PY{n+nn}{matplotlib}\PY{n+nn}{.}\PY{n+nn}{pyplot} \PY{k}{as} \PY{n+nn}{plt}
+
 \PY{k+kn}{from} \PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{integrate} \PY{k+kn}{import} \PY{n}{solve\PYZus{}ivp}
-\PY{o}{\PYZpc{}}\PY{k}{matplotlib} qt
+\PY{c+c1}{\PYZsh{} \PYZpc{}matplotlib qt}
 \end{Verbatim}
 \end{tcolorbox}
 
     \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
-\prompt{In}{incolor}{ }{\boxspacing}
+\prompt{In}{incolor}{37}{\boxspacing}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PY{k}{global} \PY{n}{N}\PY{p}{,} \PY{n}{RL}\PY{p}{,} \PY{n}{R1}\PY{p}{,} \PY{n}{R2}\PY{p}{,} \PY{n}{L}\PY{p}{,} \PY{n}{C}
 
 \PY{n}{M}  \PY{o}{=} \PY{l+m+mi}{1}               \PY{c+c1}{\PYZsh{} Length of transmission line}
 \PY{n}{dx} \PY{o}{=} \PY{l+m+mf}{0.01}            \PY{c+c1}{\PYZsh{} Length of each basic block}
 \PY{n}{N}  \PY{o}{=} \PY{n+nb}{int}\PY{p}{(}\PY{n}{M}\PY{o}{/}\PY{n}{dx}\PY{p}{)}       \PY{c+c1}{\PYZsh{} Number of basic blocks}
-\PY{n}{T}  \PY{o}{=} \PY{l+m+mi}{10}              \PY{c+c1}{\PYZsh{} Time duration of simulation}
+\PY{n}{T}  \PY{o}{=} \PY{l+m+mi}{40}              \PY{c+c1}{\PYZsh{} Time duration of simulation}
 
 \PY{c+c1}{\PYZsh{} Parameters of the transmission line (per unit length) and load}
-\PY{n}{R1o} \PY{o}{=} \PY{l+m+mf}{0.0}
-\PY{n}{R2o} \PY{o}{=} \PY{l+m+mf}{1e+13}
+\PY{n}{R1o} \PY{o}{=} \PY{l+m+mf}{0.01}
+\PY{n}{R2o} \PY{o}{=} \PY{l+m+mi}{100000}
 \PY{n}{Lo}  \PY{o}{=} \PY{l+m+mf}{3.0}
 \PY{n}{Co}  \PY{o}{=} \PY{l+m+mf}{3.0}
-\PY{n}{RL}  \PY{o}{=} \PY{l+m+mf}{0.5}
+\PY{n}{RL}  \PY{o}{=} \PY{l+m+mi}{5}
 
 \PY{c+c1}{\PYZsh{} Parameters of each basic block}
 \PY{n}{R1} \PY{o}{=} \PY{n}{R1o}\PY{o}{*}\PY{n}{dx}
@@ -561,17 +634,17 @@ varying \(R_L\) (in particular, try with values smaller and larger than
 \end{tcolorbox}
 
     \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
-\prompt{In}{incolor}{ }{\boxspacing}
+\prompt{In}{incolor}{7}{\boxspacing}
 \begin{Verbatim}[commandchars=\\\{\}]
 \PY{k}{def} \PY{n+nf}{model}\PY{p}{(}\PY{n}{t}\PY{p}{,} \PY{n}{curr\PYZus{}state}\PY{p}{)}\PY{p}{:}
     \PY{k}{global} \PY{n}{N}\PY{p}{,} \PY{n}{RL}\PY{p}{,} \PY{n}{R1}\PY{p}{,} \PY{n}{R2}\PY{p}{,} \PY{n}{L}\PY{p}{,} \PY{n}{C}
-
+    
     \PY{n}{v} \PY{o}{=} \PY{n}{curr\PYZus{}state}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{:}\PY{n}{N}\PY{p}{]}
     \PY{n}{i} \PY{o}{=} \PY{n}{curr\PYZus{}state}\PY{p}{[}\PY{n}{N}\PY{p}{:}\PY{n+nb}{len}\PY{p}{(}\PY{n}{curr\PYZus{}state}\PY{p}{)}\PY{p}{]}
-
+    
     \PY{c+c1}{\PYZsh{} Input (Boundary condition)}
-    \PY{k}{if} \PY{n}{t} \PY{o}{\PYZlt{}} \PY{l+m+mf}{0.7}\PY{p}{:}
-        \PY{n}{u} \PY{o}{=} \PY{n}{t}\PY{o}{/}\PY{l+m+mf}{0.7}
+    \PY{k}{if} \PY{n}{t} \PY{o}{\PYZlt{}} \PY{l+m+mf}{0.5}\PY{p}{:}
+        \PY{n}{u} \PY{o}{=} \PY{n}{t}\PY{o}{/}\PY{l+m+mf}{0.5}
     \PY{k}{else}\PY{p}{:}
         \PY{n}{u} \PY{o}{=} \PY{l+m+mi}{1}
     
@@ -579,8 +652,21 @@ varying \(R_L\) (in particular, try with values smaller and larger than
     \PY{n}{der\PYZus{}v} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{N}\PY{p}{)}
     \PY{n}{der\PYZus{}i} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{n}{N}\PY{p}{)}
     
+    \PY{c+c1}{\PYZsh{} Initial value for derivatives }
+    \PY{n}{der\PYZus{}v}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{C}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{i}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{o}{/}\PY{n}{R2} \PY{o}{\PYZhy{}} \PY{n}{i}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}
+    \PY{n}{der\PYZus{}i}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{L}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{u} \PY{o}{\PYZhy{}} \PY{n}{R1}\PY{o}{*}\PY{n}{i}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}
+    
+    \PY{k}{for} \PY{n}{k} \PY{o+ow}{in} \PY{n+nb}{range}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{)}\PY{p}{:}
+        \PY{n}{der\PYZus{}v}\PY{p}{[}\PY{n}{k}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{C}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{i}\PY{p}{[}\PY{n}{k}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{n}{k}\PY{p}{]}\PY{o}{/}\PY{n}{R2} \PY{o}{\PYZhy{}} \PY{n}{i}\PY{p}{[}\PY{n}{k}\PY{o}{+}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}
+        \PY{n}{der\PYZus{}i}\PY{p}{[}\PY{n}{k}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{L}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{v}\PY{p}{[}\PY{n}{k}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{R1}\PY{o}{*}\PY{n}{i}\PY{p}{[}\PY{n}{k}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{n}{k}\PY{p}{]}\PY{p}{)}
+        
+    
+    \PY{n}{der\PYZus{}v}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{C}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{i}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]}\PY{o}{/}\PY{n}{R2} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]}\PY{o}{/}\PY{n}{RL}\PY{p}{)}
+    \PY{n}{der\PYZus{}i}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{=} \PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{L}\PY{p}{)}\PY{o}{*}\PY{p}{(}\PY{n}{v}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{2}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{R1}\PY{o}{*}\PY{n}{i}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{v}\PY{p}{[}\PY{n}{N}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}
+    
     \PY{c+c1}{\PYZsh{} FILL IN YOUR CODE HERE TO DETERMINE THE DERIVATIVES OF VECTORS v AND i}
     \PY{c+c1}{\PYZsh{} (RECALL THAT, IN PYTHON, VECTOR INDICES START WITH 0)}
+    
 
     \PY{c+c1}{\PYZsh{} Concatenate der\PYZus{}v and der\PYZus{}i}
     \PY{n}{der} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{concatenate}\PY{p}{(}\PY{p}{(}\PY{n}{der\PYZus{}v}\PY{p}{,} \PY{n}{der\PYZus{}i}\PY{p}{)}\PY{p}{)}
@@ -590,9 +676,9 @@ varying \(R_L\) (in particular, try with values smaller and larger than
 \end{tcolorbox}
 
     \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
-\prompt{In}{incolor}{ }{\boxspacing}
+\prompt{In}{incolor}{38}{\boxspacing}
 \begin{Verbatim}[commandchars=\\\{\}]
-\PY{n}{sol} \PY{o}{=} \PY{n}{solve\PYZus{}ivp}\PY{p}{(}\PY{n}{model}\PY{p}{,} \PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{N}\PY{p}{)}\PY{p}{,} \PY{n}{method}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{RK45}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} 
+\PY{n}{sol} \PY{o}{=} \PY{n}{solve\PYZus{}ivp}\PY{p}{(}\PY{n}{model}\PY{p}{,} \PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{40}\PY{p}{]}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{zeros}\PY{p}{(}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{N}\PY{p}{)}\PY{p}{,} \PY{n}{method}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{RK45}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} 
                 \PY{n}{dense\PYZus{}output}\PY{o}{=}\PY{k+kc}{True}\PY{p}{,} \PY{n}{rtol}\PY{o}{=}\PY{l+m+mf}{1e\PYZhy{}9}\PY{p}{,} \PY{n}{atol}\PY{o}{=}\PY{l+m+mf}{1e\PYZhy{}9}\PY{p}{)}
 
 \PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{sol}\PY{o}{.}\PY{n}{t}\PY{p}{,} \PY{n}{sol}\PY{o}{.}\PY{n}{y}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,}\PY{p}{:}\PY{p}{]}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{x = 0.01 m}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
@@ -604,9 +690,15 @@ varying \(R_L\) (in particular, try with values smaller and larger than
 \PY{n}{plt}\PY{o}{.}\PY{n}{ylabel}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Voltage (V)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
 \PY{n}{plt}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper right}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
 \PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\PY{c+c1}{\PYZsh{}plt.savefig(\PYZsq{}0.005.png\PYZsq{})}
 \end{Verbatim}
 \end{tcolorbox}
 
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{output_21_0.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
 
     % Add a bibliography block to the postdoc
     
